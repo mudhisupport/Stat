@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
   faArrowLeft,
-  faBars,
   faBriefcase,
   faChartColumn,
   faCircleCheck,
@@ -16,13 +15,13 @@ import {
   faPlus,
   faRotateLeft,
   faTags,
-  faXmark,
 } from '@fortawesome/free-solid-svg-icons'
 import ConfigManager from './components/ConfigManager'
 import './App.css'
 
 const draftStorageKey = 'mester-admin-config-draft'
 const configFiles = ['services', 'forms', 'categories', 'content', 'resources', 'settings']
+const apiBaseUrl = (import.meta.env.VITE_API_URL || 'https://serve-i09s.onrender.com').replace(/\/+$/, '')
 
 const sections = [
   { id: 'services', name: 'Services', icon: faBriefcase, description: 'Manage the services shown on the customer website.' },
@@ -54,7 +53,30 @@ function App() {
   const [notice, setNotice] = useState('')
   const [error, setError] = useState('')
   const [resetKey, setResetKey] = useState(0)
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [apiStatus, setApiStatus] = useState('checking')
+
+  useEffect(() => {
+    let cancelled = false
+
+    async function checkApi() {
+      try {
+        const response = await fetch(`${apiBaseUrl}/api/health`)
+        if (!response.ok) {
+          throw new Error(`API health check failed (HTTP ${response.status}).`)
+        }
+        const health = await response.json()
+        if (health.status !== 'ok' || health.service !== 'mester-server') {
+          throw new Error('The configured API returned an unexpected health response.')
+        }
+        if (!cancelled) setApiStatus('connected')
+      } catch {
+        if (!cancelled) setApiStatus('unavailable')
+      }
+    }
+
+    checkApi()
+    return () => { cancelled = true }
+  }, [])
 
   useEffect(() => {
     let cancelled = false
@@ -144,7 +166,6 @@ function App() {
 
   function navigateTo(section) {
     setActiveSection(section)
-    setMobileMenuOpen(false)
     setNotice('')
     setError('')
     window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -154,28 +175,12 @@ function App() {
     { label: 'Total Services', value: config?.services.length ?? '—', note: 'From customer config', icon: faBriefcase, color: 'blue' },
     { label: 'Total Forms', value: config?.forms.length ?? '—', note: 'From customer config', icon: faFileLines, color: 'green' },
     { label: 'Total Requests', value: 'N/A', note: 'No request database', icon: faInbox, color: 'purple' },
-    { label: 'System Status', value: hasDraft ? 'Draft' : 'Loaded', note: 'Publishing unavailable', icon: faCircleCheck, color: 'gold' },
+    { label: 'Server Connection', value: apiStatus === 'checking' ? 'Checking…' : apiStatus === 'connected' ? 'Connected' : 'Unavailable', note: 'Render API health', icon: faCircleCheck, color: 'gold' },
   ]
 
   return (
     <div className="admin-shell">
-      {mobileMenuOpen && (
-        <button
-          className="mobile-menu-backdrop"
-          type="button"
-          aria-label="Close navigation"
-          onClick={() => setMobileMenuOpen(false)}
-        />
-      )}
-      <aside className={`sidebar ${mobileMenuOpen ? 'mobile-open' : ''}`}>
-        <button
-          className="mobile-menu-close"
-          type="button"
-          aria-label="Close navigation"
-          onClick={() => setMobileMenuOpen(false)}
-        >
-          <FontAwesomeIcon icon={faXmark} aria-hidden="true" />
-        </button>
+      <aside className="sidebar">
         <a className="brand" href="#overview" aria-label="Mester Stationary Admin dashboard" onClick={(event) => { event.preventDefault(); navigateTo('overview') }}>
           <span className="brand-mark">M</span>
           <span>MESTER <small>ADMIN</small></span>
@@ -197,15 +202,6 @@ function App() {
 
       <main className="admin-main">
         <header className="topbar">
-          <button
-            className="mobile-menu-button"
-            type="button"
-            aria-label="Open navigation"
-            aria-expanded={mobileMenuOpen}
-            onClick={() => setMobileMenuOpen(true)}
-          >
-            <FontAwesomeIcon icon={faBars} aria-hidden="true" />
-          </button>
           <div className="topbar-welcome">
             <span>Welcome, Admin!</span>
             <small>Mester Stationary workspace</small>

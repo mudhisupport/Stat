@@ -13,12 +13,6 @@
   padding: 22px 14px;
 }
 
-.mobile-menu-button,
-.mobile-menu-close,
-.mobile-menu-backdrop {
-  display: none;
-}
-
 .brand {
   align-items: center;
   color: inherit;
@@ -938,113 +932,34 @@
   }
 
   .sidebar {
-    box-shadow: 14px 0 32px #101a4559;
-    height: 100dvh;
-    left: 0;
-    min-height: 100dvh;
-    padding: 18px 14px;
-    position: fixed;
-    top: 0;
-    transform: translateX(-105%);
-    transition: transform 180ms ease;
-    width: 280px;
-    z-index: 50;
-  }
-
-  .sidebar.mobile-open {
-    transform: translateX(0);
-  }
-
-  .mobile-menu-backdrop {
-    background: #101a4585;
-    border: 0;
-    display: block;
-    height: 100dvh;
-    inset: 0;
-    position: fixed;
-    width: 100%;
-    z-index: 40;
-  }
-
-  .mobile-menu-close {
-    align-items: center;
-    background: #1b2b61;
-    border: 0;
-    border-radius: 6px;
-    color: #fff;
-    display: flex;
-    height: 34px;
-    justify-content: center;
-    position: absolute;
-    right: 14px;
-    top: 18px;
-    width: 34px;
+    min-height: auto;
+    padding: 13px 15px;
   }
 
   .sidebar-nav {
-    display: grid;
+    display: flex;
     gap: 5px;
-    margin-top: 32px;
-    overflow: visible;
+    margin-top: 13px;
+    overflow-x: auto;
   }
 
   .nav-link {
-    flex: none;
-    font-size: 12px;
-    min-height: 42px;
-    padding: 9px 11px;
+    flex: 0 0 auto;
+    font-size: 10px;
+    min-height: 34px;
+    padding: 7px 9px;
   }
 
   .nav-link > svg {
-    display: block;
+    display: none;
   }
 
   .sidebar-note {
-    display: block;
+    display: none;
   }
 
   .admin-main {
     padding: 0 16px 32px;
-  }
-
-  .topbar {
-    gap: 10px;
-  }
-
-  .mobile-menu-button {
-    align-items: center;
-    background: #f1f4fb;
-    border: 1px solid #e2e7f1;
-    border-radius: 7px;
-    color: #31405e;
-    display: flex;
-    flex: 0 0 38px;
-    height: 38px;
-    justify-content: center;
-  }
-
-  .topbar-welcome {
-    flex: 1;
-  }
-
-  .topbar-actions {
-    gap: 6px;
-  }
-
-  .environment {
-    display: none;
-  }
-
-  .reset-draft-button {
-    font-size: 0;
-    height: 38px;
-    justify-content: center;
-    padding: 0;
-    width: 38px;
-  }
-
-  .reset-draft-button > svg {
-    font-size: 13px;
   }
 
   .stats-grid {
@@ -1067,64 +982,30 @@
   .inline-editor > button {
     align-self: flex-start;
   }
-
-  .manager-toolbar,
-  .section-heading,
-  .panel-heading {
-    align-items: flex-start;
-    gap: 10px;
-  }
-
-  .manager-list-row {
-    align-items: flex-start;
-  }
-
-  .manager-item-copy p {
-    overflow-wrap: anywhere;
-  }
-
-  .editor-actions {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .editor-actions > button {
-    width: 100%;
-  }
 }
 
 @media (max-width: 440px) {
   .stats-grid,
   .section-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr 1fr;
   }
 
   .stat-card {
-    align-items: center;
-    gap: 11px;
-    min-height: 82px;
-    padding: 12px;
+    gap: 8px;
+    padding: 12px 9px;
   }
 
   .stat-icon {
-    flex-basis: 34px;
-    height: 34px;
+    flex-basis: 29px;
+    height: 29px;
   }
 
   .stat-card p {
-    font-size: 10px;
+    font-size: 9px;
   }
 
   .dashboard-mark {
     font-size: 42px;
-  }
-
-  .topbar-welcome small {
-    display: none;
-  }
-
-  .topbar-welcome > span {
-    font-size: 11px;
   }
 
   .form-grid {
