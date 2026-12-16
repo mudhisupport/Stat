@@ -85,7 +85,10 @@ function App() {
       setIsLoading(true)
       setError('')
       try {
-        const baseUrl = (import.meta.env.VITE_CUSTOMER_CONFIG_URL || 'http://localhost:5174/config/').replace(/\/?$/, '/')
+        const defaultConfigUrl = import.meta.env.DEV
+          ? 'http://localhost:5174/config/'
+          : `${window.location.origin}/config/`
+        const baseUrl = (import.meta.env.VITE_CUSTOMER_CONFIG_URL || defaultConfigUrl).replace(/\/?$/, '/')
         const responses = await Promise.all(
           configFiles.map((file) => fetch(`${baseUrl}${file}.json`)),
         )
