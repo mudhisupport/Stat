@@ -576,12 +576,17 @@ function SettingsManager({ config, onSave }) {
   function submit(event) {
     event.preventDefault()
     const digits = settings.whatsappNumber.replace(/\D/g, '')
-    if (settings.whatsappNumber && (digits.length < 8 || digits.length > 15)) {
-      setError('Enter the WhatsApp number with its country code, using 8 to 15 digits.')
+    const whatsappNumber = digits.startsWith('00')
+      ? digits.slice(2)
+      : digits.startsWith('0')
+        ? `255${digits.slice(1)}`
+        : digits
+    if (settings.whatsappNumber && (whatsappNumber.length < 8 || whatsappNumber.length > 15)) {
+      setError('Enter a WhatsApp number with 8 to 15 digits, including its country code.')
       return
     }
     setError('')
-    onSave({ ...config, settings: { ...settings, whatsappNumber: digits } })
+    onSave({ ...config, settings: { ...settings, whatsappNumber } })
   }
 
   return (
