@@ -936,18 +936,29 @@
     padding: 13px 15px;
   }
 
+  .brand {
+    padding: 0;
+  }
+
   .sidebar-nav {
     display: flex;
     gap: 5px;
     margin-top: 13px;
     overflow-x: auto;
+    padding-bottom: 3px;
+    scrollbar-width: none;
+  }
+
+  .sidebar-nav::-webkit-scrollbar {
+    display: none;
   }
 
   .nav-link {
     flex: 0 0 auto;
     font-size: 10px;
-    min-height: 34px;
-    padding: 7px 9px;
+    min-height: 40px;
+    padding: 8px 11px;
+    white-space: nowrap;
   }
 
   .nav-link > svg {
@@ -960,6 +971,35 @@
 
   .admin-main {
     padding: 0 16px 32px;
+  }
+
+  .topbar {
+    align-items: flex-start;
+    gap: 10px;
+    min-height: 72px;
+    padding: 10px 0;
+  }
+
+  .topbar-actions {
+    align-items: flex-end;
+    flex-direction: column-reverse;
+  }
+
+  .environment,
+  .reset-draft-button {
+    min-height: 36px;
+  }
+
+  .dashboard-heading {
+    padding: 22px 0 18px;
+  }
+
+  .dashboard-heading h1 {
+    font-size: 22px;
+  }
+
+  .dashboard-mark {
+    flex: 0 0 auto;
   }
 
   .stats-grid {
@@ -982,30 +1022,70 @@
   .inline-editor > button {
     align-self: flex-start;
   }
+
+  .section-heading {
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .editor-form {
+    padding: 14px;
+  }
+
+  .editor-actions {
+    flex-wrap: wrap;
+  }
+
+  .editor-actions > button,
+  .button-primary,
+  .button-secondary {
+    min-height: 42px;
+  }
+
+  .manager-list-row {
+    flex-wrap: wrap;
+  }
+
+  .manager-item-copy {
+    flex-basis: calc(100% - 46px);
+  }
+
+  .row-actions {
+    width: 100%;
+  }
+
+  .icon-button {
+    height: 38px;
+    width: 38px;
+  }
 }
 
 @media (max-width: 440px) {
-  .stats-grid,
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+
   .section-grid {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr;
   }
 
   .stat-card {
     gap: 8px;
-    padding: 12px 9px;
+    min-height: 88px;
+    padding: 12px;
   }
 
   .stat-icon {
-    flex-basis: 29px;
-    height: 29px;
+    flex-basis: 34px;
+    height: 34px;
   }
 
   .stat-card p {
-    font-size: 9px;
+    font-size: 10px;
   }
 
   .dashboard-mark {
-    font-size: 42px;
+    display: none;
   }
 
   .form-grid {
@@ -1027,11 +1107,30 @@
   }
 
   .row-actions {
-    flex-direction: column;
+    flex-direction: row;
   }
 
   .manager-toolbar {
     align-items: flex-start;
+    flex-direction: column;
     gap: 10px;
+  }
+
+  .manager-toolbar .button-primary,
+  .editor-actions > button {
+    width: 100%;
+  }
+
+  .topbar-welcome small,
+  .preview-badge {
+    display: none;
+  }
+
+  .topbar-actions {
+    max-width: 150px;
+  }
+
+  .reset-draft-button {
+    white-space: nowrap;
   }
 }
