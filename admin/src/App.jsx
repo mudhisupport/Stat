@@ -54,6 +54,12 @@ function App() {
   const [error, setError] = useState('')
   const [resetKey, setResetKey] = useState(0)
   const [apiStatus, setApiStatus] = useState('checking')
+  const [accessKey, setAccessKey] = useState('')
+  const [authToken, setAuthToken] = useState('')
+  const [isAuthenticated, setIsAuthenticated] = useState(false)
+  const [isAuthenticating, setIsAuthenticating] = useState(false)
+  const [authError, setAuthError] = useState('')
+  const [isPublishing, setIsPublishing] = useState(false)
 
   useEffect(() => {
     let cancelled = false
@@ -140,17 +146,88 @@ function App() {
     return () => { cancelled = true }
   }, [reloadKey])
 
+  async function authenticate(event) {
+    event.preventDefault()
+    setIsAuthenticating(true)
+    setAuthError('')
+    try {
+      const response = await fetch(`${apiBaseUrl}/api/auth/verify`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token: accessKey }),
+      })
+      const result = await response.json()
+      if (!response.ok || result.authenticated !== true) {
+        throw new Error(result.error || `Admin sign-in failed (HTTP ${response.status}).`)
+      }
+      setAuthToken(accessKey)
+      setIsAuthenticated(true)
+      setAccessKey('')
+    } catch (loginError) {
+      setAuthError(loginError.message)
+    } finally {
+      setIsAuthenticating(false)
+    }
+  }
+
   function saveDraft(nextConfig) {
     try {
       window.localStorage.setItem(draftStorageKey, JSON.stringify(nextConfig))
       setConfig(nextConfig)
       setHasDraft(true)
       setError('')
-      setNotice('Draft saved in this browser. It has not been published.')
+      setNotice('Draft saved in this browser. Publish it to send the changes to the Customer site.')
     } catch (saveError) {
       setError(`Could not save the browser draft: ${saveError.message}`)
       setNotice('')
     }
+  }
+
+  async function publishChanges() {
+    if (!config || !hasDraft || isPublishing) return
+    setIsPublishing(true)
+    setError('')
+    setNotice('')
+    try {
+      const response = await fetch(`${apiBaseUrl}/api/config`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${authToken}`,
+        },
+        body: JSON.stringify(config),
+      })
+      const result = await response.json()
+      if (!response.ok) {
+        if (response.status === 401) {
+          setIsAuthenticated(false)
+          setAuthToken('')
+          setAuthError('Admin access was rejected. Sign in again with the current server key.')
+        }
+        throw new Error(result.error || `Could not publish configuration (HTTP ${response.status}).`)
+      }
+
+      setBaseConfig(config)
+      setHasDraft(false)
+      setNotice(`Published to the Customer repository. GitHub Pages deployment is starting (commit ${result.commitSha.slice(0, 7)}).`)
+      try {
+        window.localStorage.removeItem(draftStorageKey)
+      } catch (storageError) {
+        setError(`Configuration was published, but the local draft could not be cleared: ${storageError.message}`)
+      }
+    } catch (publishError) {
+      setError(publishError.message)
+    } finally {
+      setIsPublishing(false)
+    }
+  }
+
+  function signOut() {
+    setAuthToken('')
+    setIsAuthenticated(false)
+    setAuthError('')
+    setNotice('')
+    setError('')
   }
 
   function discardDraft() {
@@ -181,6 +258,32 @@ function App() {
     { label: 'Server Connection', value: apiStatus === 'checking' ? 'Checking…' : apiStatus === 'connected' ? 'Connected' : 'Unavailable', note: 'Render API health', icon: faCircleCheck, color: 'gold' },
   ]
 
+  if (!isAuthenticated) {
+    return (
+      <main className="auth-shell">
+        <form className="auth-card" onSubmit={authenticate}>
+          <span className="brand-mark">M</span>
+          <p className="eyebrow">MESTER STATIONARY</p>
+          <h1>Admin sign in</h1>
+          <p>Enter the Admin access key configured on the server to manage and publish Customer site changes.</p>
+          {authError && <p className="app-error" role="alert">{authError}</p>}
+          <label htmlFor="admin-access-key">Admin access key</label>
+          <input
+            id="admin-access-key"
+            type="password"
+            autoComplete="current-password"
+            value={accessKey}
+            onChange={(event) => setAccessKey(event.target.value)}
+            required
+          />
+          <button className="button-primary" type="submit" disabled={isAuthenticating}>
+            {isAuthenticating ? 'Checking access…' : 'Sign in'}
+          </button>
+        </form>
+      </main>
+    )
+  }
+
   return (
     <div className="admin-shell">
       <aside className="sidebar">
@@ -199,7 +302,7 @@ function App() {
           ))}
         </nav>
         <div className="sidebar-note">
-          {hasDraft ? 'Local draft saved in this browser. Publishing is not connected.' : 'Admin sign-in and configuration publishing are not connected in this preview.'}
+          {hasDraft ? 'Unpublished draft saved in this browser.' : 'Publish sends configuration through the server to the Customer repository.'}
         </div>
       </aside>
 
@@ -210,8 +313,14 @@ function App() {
             <small>Mester Stationary workspace</small>
           </div>
           <div className="topbar-actions">
-            <span className="environment"><span /> {hasDraft ? 'Draft changes' : 'Preview mode'}</span>
+            <span className="environment"><span /> {hasDraft ? 'Unpublished changes' : 'Published version'}</span>
+            {hasDraft && (
+              <button className="button-primary publish-button" type="button" onClick={publishChanges} disabled={isPublishing}>
+                {isPublishing ? 'Publishing…' : 'Publish to Customer'}
+              </button>
+            )}
             {hasDraft && <button className="reset-draft-button" type="button" onClick={discardDraft}><FontAwesomeIcon icon={faRotateLeft} aria-hidden="true" /> Discard draft</button>}
+            <button className="reset-draft-button" type="button" onClick={signOut}>Sign out</button>
           </div>
         </header>
 
@@ -270,7 +379,7 @@ function App() {
                 </div>
                 <div className="connection-notice">
                   <FontAwesomeIcon icon={faCircleInfo} aria-hidden="true" />
-                  <p>This dashboard saves browser drafts only. It does not sign in or publish changes.</p>
+                  <p>Save edits as a draft, then publish to commit all six configuration files to the Customer repository. GitHub Pages deploys the update.</p>
                 </div>
               </article>
 
@@ -286,7 +395,7 @@ function App() {
                   <button className="quick-action green" type="button" onClick={() => navigateTo('forms')}><FontAwesomeIcon icon={faFileLines} aria-hidden="true" /> Forms Builder</button>
                   <button className="quick-action purple" type="button" onClick={() => navigateTo('content')}><FontAwesomeIcon icon={faPenToSquare} aria-hidden="true" /> Content Manager</button>
                 </div>
-                <p className="quick-note">Changes are saved as drafts and are not visible to customers.</p>
+                <p className="quick-note">Unpublished drafts are not visible to customers.</p>
               </article>
             </section>
 
@@ -296,7 +405,7 @@ function App() {
                   <p className="eyebrow">SETUP</p>
                   <h2>Configuration areas</h2>
                 </div>
-                <span className="preview-badge">Local draft mode</span>
+                <span className="preview-badge">Publish when ready</span>
               </div>
               <div className="section-grid">
                 {sections.map((section) => (

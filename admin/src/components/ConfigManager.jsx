@@ -37,7 +37,7 @@ function ManagerFrame({ section, children }) {
         <div>
           <p className="eyebrow">CONFIGURATION</p>
           <h1>{managerTitles[section]}</h1>
-          <p>Changes are saved as a draft in this browser. Publishing is not connected.</p>
+          <p>Save edits as a browser draft, then use Publish to Customer when they are ready to go live.</p>
         </div>
         <span className="local-draft-badge">Local draft</span>
       </header>
